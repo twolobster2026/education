@@ -1,0 +1,13 @@
+# 截图与调试产物
+.shot/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# 依赖与日志
+node_modules/
+*.log

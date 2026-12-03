@@ -489,7 +489,7 @@
     var h = '<div class="view">';
 
     h += '<div class="top"><div class="toprow"><div class="grow">' +
-      "<h1>不规则动词</h1><p>130 词 · <span class=\"kbd\">507</span> 个考点 · 按变形规律分组</p></div>" +
+      "<h1>不规则动词</h1><p>138 词 · <span class=\"kbd\">539</span> 个考点 · 按变形规律分组</p></div>" +
       whoPill() + "</div></div>";
 
     h += '<div class="today"><div><div class="n">' + t.a + '</div><div class="t">今日已练（题）</div></div>' +
@@ -522,7 +522,7 @@
       h += "</div>";
     } else if (S.mode === "dbl") {
       h += '<div class="qtip mt12">双写三条同时成立：单个辅音字母结尾（x/w/y 不算）· 前面紧挨一个元音 · 该音节重读。题目里混了一半不需要双写的词，别一律双写。</div>';
-      h += '<div class="note mt8">双写词共 ' + dblTotal + " 个，其中主表 130 词内 17 个。</div>";
+      h += '<div class="note mt8">双写词共 ' + dblTotal + " 个，其中主表 138 词内 18 个。</div>";
     } else if (S.mode === "wrong") {
       if (!wc) {
         h += '<div class="empty"><span class="big">✓</span>错题本是空的。<br>练习中答错的形式会自动收进来。</div>';
@@ -579,7 +579,7 @@
     h += '<div class="progress"><i style="width:' + ((qz.i / total) * 100).toFixed(1) + '%"></i></div>';
 
     h += '<div class="qmeta"><span class="pill">' + esc(q.tag || q.word.type) + "</span>" +
-      (q.word.type === "ABC" && q.word.cluster ? '<span class="pill">' + esc(q.word.cluster) + "</span>" : "") +
+      (q.word.cluster ? '<span class="pill">' + esc(q.word.cluster) + "</span>" : "") +
       '<span class="grow"></span><span>' + q.forms.length + " 个空</span></div>";
 
     h += '<div class="qcard"><div class="qword">' + esc(q.word.w) + "</div>" +
@@ -763,8 +763,8 @@
   function dblHtml() {
     var h = '<div class="note" style="margin:2px 4px 8px">现在分词须双写词尾的动词，共 39 个。点「练双写专项」可针对练习。</div>';
     var groups = [
-      ["main", "主表 130 词内", "17 个"],
-      ["extra", "主表未收的常用词", "14 个"],
+      ["main", "主表 138 词内", "18 个"],
+      ["extra", "主表未收的常用词", "13 个"],
       ["more", "补充高频 · 重音在末音节", "8 个"],
     ];
     groups.forEach(function (g) {
@@ -777,6 +777,36 @@
           "</div>";
       });
       h += "</div>";
+    });
+    return h;
+  }
+
+  /* 按二级口诀分组，顺序取 meta.clusters，未登记的放最后 */
+  function byCluster(list, tp) {
+    var order = (DATA.meta.clusters[tp] || []).map(function (x) { return x[0]; });
+    var map = {};
+    list.forEach(function (w) {
+      var k = w.cluster || "其它，单独记";
+      if (!map[k]) map[k] = [];
+      map[k].push(w);
+    });
+    var out = [];
+    order.forEach(function (k) { if (map[k]) out.push([k, map[k]]); });
+    Object.keys(map).forEach(function (k) {
+      if (order.indexOf(k) === -1) out.push([k, map[k]]);
+    });
+    return out;
+  }
+
+  function clusterRows(list, tp) {
+    var gs = byCluster(list, tp);
+    var h = "";
+    gs.forEach(function (g) {
+      /* 型别下只有一个口诀时，型别标题已说明，不再重复小标题 */
+      if (gs.length > 1) {
+        h += '<div class="csub"><b>' + esc(g[0]) + "</b><span>" + g[1].length + " 个</span></div>";
+      }
+      g[1].forEach(function (w) { h += wordRow(w); });
     });
     return h;
   }
@@ -800,16 +830,12 @@
         var list = byType[tp];
         if (!list) return;
         h += '<div class="ghead"><b>' + tp + " 型 · " + TYPE_DESC[tp] + "</b><span>" + list.length + " 个</span></div>";
-        h += '<div class="wgroup">';
-        list.forEach(function (w) { h += wordRow(w); });
-        h += "</div>";
+        h += '<div class="wgroup">' + clusterRows(list, tp) + "</div>";
       });
     } else {
       h += '<div class="ghead"><b>' + S.btype + " 型 · " + TYPE_DESC[S.btype] + "</b><span>" + ws.length + " 个</span></div>";
       h += '<div class="note" style="margin:-2px 4px 8px">' + TYPE_NOTE[S.btype] + "</div>";
-      h += '<div class="wgroup">';
-      ws.forEach(function (w) { h += wordRow(w); });
-      h += "</div>";
+      h += '<div class="wgroup">' + clusterRows(ws, S.btype) + "</div>";
     }
     return h;
   }
@@ -818,7 +844,7 @@
     var isDbl = S.btype === "双写";
     var h = '<div class="view">';
     h += '<div class="bar"><div class="grow"><h1 style="font-size:22px;margin:0">词表</h1>' +
-      '<div class="sub">130 词 · 原型与四个形式排在同一行</div></div></div>';
+      '<div class="sub">138 词 · 原型与四个形式排在同一行</div></div></div>';
 
     h += '<div class="legend">' +
       '<span><i class="lg-same"></i>绿字＝与另一形式同形</span>' +

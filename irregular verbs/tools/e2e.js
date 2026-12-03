@@ -5,7 +5,7 @@ const path = require("path");
 const os = require("os");
 const assert = require("assert");
 
-const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9334;
 const ROOT = path.resolve(__dirname, "..");
 const URL = "file:///" + path.join(ROOT, "index.html").replace(/\\/g, "/");
@@ -90,10 +90,10 @@ async function main() {
   /* ---- 1. 数据完整性 ---- */
   const meta = await js("JSON.stringify(window.__DATA__.meta)");
   const M = JSON.parse(meta);
-  assert.equal(M.words, 130);
-  assert.equal(M.points, 507);
+  assert.equal(M.words, 138);
+  assert.equal(M.points, 539);
   assert.equal(M.doubling, 39);
-  ok("数据：130 词 / 507 考点 / 39 双写");
+  ok("数据：138 词 / 539 考点 / 39 双写");
 
   /* ---- 2. 双写专项 ---- */
   const pool = await js(`(function(){var p=window.__ivDebug.doublingPool();return {
@@ -102,11 +102,11 @@ async function main() {
     plain:p.filter(function(x){return x.tag==='不双写'}).length,
     bad:p.filter(function(x){return x.tag==='双写'&&x.word.ing!==x.word.w+x.word.w.slice(-1)+'ing'}).map(function(x){return x.word.w})
   }})()`);
-  assert.equal(pool.n, 148, "双写池应为 39 双写 + 109 不双写（4 个情态动词无现在分词）");
+  assert.equal(pool.n, 155, "双写池应为 39 双写 + 116 不双写（4 个情态动词无现在分词）");
   assert.equal(pool.dbl, 39);
-  assert.equal(pool.plain, 109);
+  assert.equal(pool.plain, 116);
   assert.deepEqual(pool.bad, [], "双写池里有拼写不符的：" + pool.bad.join(","));
-  ok("双写池：39 双写 + 113 干扰，全部符合双写规则");
+  ok("双写池：39 双写 + 116 干扰，全部符合双写规则");
 
   await click('[data-act="mode"][data-mode="dbl"]');
   await click('[data-act="count"][data-count="10"]');

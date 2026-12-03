@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
-const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9333;
 const ROOT = path.resolve(__dirname, "..");
 const W = parseInt(process.env.W || "390", 10);
@@ -124,9 +124,12 @@ async function main() {
   await click('[data-act="tab"][data-tab="browse"]');
   await sleep(150);
   await shot("05-browse.png");
-  await evalJS("window.scrollTo(0, 420)");
-  await sleep(200);
+  await evalJS("(function(){var e=document.querySelector('.wrow[data-t=\"ABB\"]');if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-64)})()");
+  await sleep(250);
   await shot("06-browse-list.png");
+  await evalJS("(function(){var e=document.querySelector('.wrow[data-t=\"ABC\"]');if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-64)})()");
+  await sleep(250);
+  await shot("06c-browse-abc.png");
   await evalJS("window.scrollTo(0, 0)");
   await click('[data-act="btype"][data-type="ABB"]');
   await shot("06b-browse-abb.png");

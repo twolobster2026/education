@@ -68,20 +68,20 @@ t("lie 的现在分词 lying 不误判双写", () => {
   assert.equal(G.judge(by.lie, "ing", "lying").ok, true);
 });
 
-t("双写表 17 词与主表推导一致", () => {
+t("双写表 18 词与主表推导一致", () => {
   const derived = data.words.filter((w) => G.isDoubling(w)).map((w) => w.w).sort();
   assert.deepEqual(derived, data.doubling.main.map((d) => d.w).sort());
-  assert.equal(derived.length, 17);
+  assert.equal(derived.length, 18);
 });
 
-t("考点总数 507", () => {
+t("考点总数 539", () => {
   const total = data.words.reduce((s, w) => s + G.pointCount(w), 0);
-  assert.equal(total, 507);
+  assert.equal(total, 539);
   assert.equal(G.pointCount(by.must), 0);
   assert.equal(G.pointCount(by.can), 1);
 });
 
-t("507 个考点的标准答案全部自判为对", () => {
+t("539 个考点的标准答案全部自判为对", () => {
   let cnt = 0;
   data.words.forEach((w) => {
     G.formsOf(w).forEach((it) => {
@@ -93,7 +93,7 @@ t("507 个考点的标准答案全部自判为对", () => {
       });
     });
   });
-  assert.ok(cnt >= 507);
+  assert.ok(cnt >= 539);
   console.log("      覆盖 " + cnt + " 个可提交答案");
 });
 

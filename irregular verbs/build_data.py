@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
-"""从 Word 稿源（final_draft_v4.md）解析出网页用数据 data.json。
+"""从 Word 稿源（final_draft_v5.md）解析出网页用数据 data.json。
 
-口金：
-- 130 条不规则动词，原型唯一
-- 四形式考点合计 507（126 词 ×4 + can/may/shall 各 1）
-- 六型条数 15/1/4/61/45/4
-- 双写词 39 条（主表推导 17 + 补充 22）
+口径：
+- 138 条不规则动词，原型唯一
+- 四形式考点合计 539（134 词 ×4 + can/may/shall 各 1）
+- 六型条数 15/1/4/66/48/4
+- 双写词 39 条（主表推导 18 + 补充 21）
+- 每词带二级口诀标签（cluster），型内按标签分组
 """
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT / "data" / "final_draft_v4.md"
+SRC = ROOT.parent.parent / "output" / "20261120-101308-irregular-verbs" / "stage1" / "final_draft_v5.md"
 OUT = ROOT / "src" / "data.json"
 
 FORM_KEYS = ["p", "pp", "s3", "ing"]
@@ -25,6 +26,9 @@ def cells(line):
 def clean(c):
     c = c.replace("**", "").strip()
     return "" if c in ("", "—", "-") else c
+
+
+DEFAULT_CLUSTER = {"情态": "只有过去式"}
 
 
 def parse():
@@ -72,10 +76,9 @@ def parse():
                 "cn": cs[5],
                 "type": cur_type,
             }
-            if cur_type == "ABC":
-                tag = re.sub(r"^◆\s*", "", (cur_cluster or "").replace("**", ""))
-                tag = re.sub(r"（.*?）", "", tag).split("·")[0].strip()
-                rec["cluster"] = tag
+            tag = re.sub(r"^◆\s*", "", (cur_cluster or "").replace("**", ""))
+            tag = re.sub(r"（.*?）", "", tag).split("·")[0].strip()
+            rec["cluster"] = tag or DEFAULT_CLUSTER.get(cur_type, "")
             words.append(rec)
 
         elif in_dbl:
@@ -92,15 +95,15 @@ def main():
     words, dbl = parse()
 
     # ---- 断言 ----
-    assert len(words) == 130, len(words)
-    assert len({w["w"] for w in words}) == 130
+    assert len(words) == 138, len(words)
+    assert len({w["w"] for w in words}) == 138
     counts = {}
     for w in words:
         counts[w["type"]] = counts.get(w["type"], 0) + 1
-    assert counts == {"AAA": 15, "AAB": 1, "ABA": 4, "ABB": 61, "ABC": 45, "情态": 4}, counts
+    assert counts == {"AAA": 15, "AAB": 1, "ABA": 4, "ABB": 66, "ABC": 48, "情态": 4}, counts
 
     total = sum(1 for w in words for k in FORM_KEYS if w[k])
-    assert total == 507, total
+    assert total == 539, total
 
     # 双写：现在分词 == 原型 + 末辅音 + ing
     for w in words:
@@ -109,7 +112,7 @@ def main():
         w["dbl"] = doubling
 
     derived = [w for w in words if w["dbl"]]
-    assert len(derived) == 17, len(derived)
+    assert len(derived) == 18, len(derived)
 
     assert len(dbl) == 39, len(dbl)
     main_map = {w["w"]: w for w in words}
@@ -122,14 +125,18 @@ def main():
     # 双写表分三档：主表 / 主表未收 / 补充高频
     groups = {"main": [], "extra": [], "more": []}
     for d in dbl:
-        key = "main" if d["w"] in main_map else ("extra" if len(groups["extra"]) < 14 else "more")
+        key = "main" if d["w"] in main_map else ("extra" if len(groups["extra"]) < 13 else "more")
         groups[key].append(d)
-    assert [len(groups[k]) for k in ("main", "extra", "more")] == [17, 14, 8]
+    assert [len(groups[k]) for k in ("main", "extra", "more")] == [18, 13, 8]
 
+    # 二级标签按出现顺序保留，供词表分组渲染
     clusters = {}
     for w in words:
-        if w["type"] == "ABC":
-            clusters[w["cluster"]] = clusters.get(w["cluster"], 0) + 1
+        assert w["cluster"], w
+        lst = clusters.setdefault(w["type"], [])
+        if not lst or lst[-1][0] != w["cluster"]:
+            lst.append([w["cluster"], 0])
+        lst[-1][1] += 1
 
     data = {
         "meta": {
